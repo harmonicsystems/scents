@@ -15,6 +15,9 @@
   // two reading levels: s always shows, d only in Detailed mode
   const L = o => `<span class="lv-s">${fmt(o.s)}</span>` + (o.d ? `<span class="lv-d">${fmt(o.d)}</span>` : '');
   const lvlHTML = () => `<div class="lvl" role="group" aria-label="Reading level"><button type="button" data-level="simple">${icon('bolt')}Simple</button><button type="button" data-level="deep">${icon('books')}Detailed</button></div>`;
+  const SIZES = [['md', 'Regular'], ['lg', 'Large'], ['xl', 'Largest']];
+  const tszHTML = cap => `<div class="tsz" role="group" aria-label="Text size">${cap ? `<span class="tsz-l" aria-hidden="true">Text size</span>` : ''}` + SIZES.map(z => `<button type="button" data-size="${z[0]}" aria-label="${z[1]} text" title="${z[1]} text">A</button>`).join('') + `</div>`;
+  const ctlHTML = cap => `<div class="ctl">${lvlHTML()}${tszHTML(cap)}</div>`;   // the two reading settings travel together
   const speed = (bars, color) => `<span class="speed" style="--c:${color}">${[1, 2, 3].map(i => `<i class="${i <= bars ? 'f' : ''}"></i>`).join('')}</span>`;
   const noteCol = id => D.fams[D.notes[id].f].color;
   const chip = id => { const n = D.notes[id]; return `<button type="button" class="chip" data-note="${id}" style="--c:${noteCol(id)}">${icon(n.i)}${esc(n.n)}</button>`; };
@@ -24,26 +27,56 @@
   /* ---------- state ---------- */
   const ORDER = ['paradigme', 'outlaws', 'mezcal'];           // the suggested sniffing order, N°1 to N°3
   D.vials.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-  const S = { level: 'simple', vial: 'paradigme', seg: 'amberwoods', comp: 'paradigme', p: 0, str: 'edp', step: 0, smell: 'lime', era: 'all', myths: {}, quiz: [], cat: 'all', q: '', rate: {} };
+  const S = { level: 'simple', text: 'md', vial: 'paradigme', seg: 'amberwoods', comp: 'paradigme', p: 0, str: 'edp', step: 0, smell: 'lime', era: 'all', myths: {}, quiz: [], cat: 'all', q: '', rate: {} };
   const KEY = 'how-to-smell:v1';
   function load() {
     try {
       const j = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (j && typeof j === 'object') {
         if (j.level === 'deep' || j.level === 'simple') S.level = j.level;
+        if (j.text === 'lg' || j.text === 'xl') S.text = j.text;
         if (j.rate && typeof j.rate === 'object') S.rate = j.rate;
         if (j.myths && typeof j.myths === 'object') S.myths = j.myths;
         if (Array.isArray(j.quiz)) S.quiz = j.quiz;
       }
     } catch (e) { /* storage can be missing; the page works without it */ }
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ level: S.level, rate: S.rate, myths: S.myths, quiz: S.quiz })); } catch (e) { /* fine */ } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ level: S.level, text: S.text, rate: S.rate, myths: S.myths, quiz: S.quiz })); } catch (e) { /* fine */ } }
 
   /* ---------- reading level ---------- */
+  function syncCtl() {
+    $$('.lvl button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === S.level)));
+    $$('.tsz button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === S.text)));
+  }
   function setLevel(l) {
     S.level = l === 'deep' ? 'deep' : 'simple';
     root.setAttribute('data-level', S.level);
-    $$('.lvl button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === S.level)));
+    syncCtl();
+  }
+
+  /* ---------- text size ---------- */
+  // Every text size in the CSS is in rem, so one attribute on <html> scales the lot.
+  function setText(t) {
+    S.text = t === 'lg' || t === 'xl' ? t : 'md';
+    root.setAttribute('data-text', S.text);
+    syncCtl(); fit();
+  }
+  // How many letters fit across the reading column. Big text on a small screen behaves like a much narrower
+  // screen, so the layouts that sit side by side (vial tabs, pyramid rows, quiz answers) stack when this drops.
+  function fit() {
+    const col = $('main .wrap'); if (!col) return;
+    const w = (col.clientWidth - 36) / (parseFloat(getComputedStyle(document.body).fontSize) || 17);
+    const f = w < 13 ? 'xs' : w < 16.5 ? 's' : '';
+    if (f) root.setAttribute('data-fit', f); else root.removeAttribute('data-fit');
+  }
+  // Run a change that re-wraps the whole page, and keep the tapped control under the finger while it does.
+  function reflow(t, fn) {
+    const card = t.closest('.sheet-card'), pin = card ? (sheetFrom && document.contains(sheetFrom) ? sheetFrom : null) : t;   // from inside a pop-up, hold the page at whatever opened it
+    const y = pin ? pin.getBoundingClientRect().top : 0, cy = card ? t.getBoundingClientRect().top : 0;
+    fn();
+    const dy = pin ? pin.getBoundingClientRect().top - y : 0;
+    if (dy) { const sb = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollBy(0, dy); root.style.scrollBehavior = sb; }
+    if (card) card.scrollTop += t.getBoundingClientRect().top - cy;
   }
 
   /* ---------- 1. vials ---------- */
@@ -165,11 +198,14 @@
     return h + (h === 1 ? ' hour' : ' hours');
   }
   function buildPyr() {
+    const big = S.text !== 'md';   // small labels inside a drawing cannot grow, so larger text lists them underneath instead
     const P = { top: 'M140 12L185.1 73L94.9 73Z', heart: 'M90.7 79L189.3 79L230.9 139L49.1 139Z', base: 'M44.9 145L235.1 145L276 204L4 204Z' };
     const NY = { top: 60, heart: 116, base: 182 }, LX = { top: 200, heart: 244, base: 288 }, LY = { top: 44, heart: 104, base: 170 }, IC = { top: 'bolt', heart: 'heart', base: 'anchor' };
-    $('#pyr').innerHTML = `<svg viewBox="0 0 410 212" role="img" aria-label="A pyramid in three layers. Top notes last about 15 minutes, heart notes up to about 3 hours, base notes for many hours.">` +
-      LAYERS.map(k => { const l = D.layers[k]; return `<g class="tier" data-tier="${k}" style="--c:${l.color}"><path d="${P[k]}"/><text class="tier-n" x="140" y="${NY[k]}">${l.n.toUpperCase()}</text></g><g>` +
-        `<use href="#i-${IC[k]}" x="${LX[k]}" y="${LY[k] - 13}" width="16" height="16" style="color:${l.color}"/><text class="tier-t" x="${LX[k] + 21}" y="${LY[k]}">${esc(l.time)}</text><text class="tier-s" x="${LX[k]}" y="${LY[k] + 17}">${esc(l.speed)}</text></g>`; }).join('') + `</svg>`;
+    $('.pyr').classList.toggle('big', big);
+    $('#pyr-key').innerHTML = big ? LAYERS.map(k => { const l = D.layers[k]; return `<li style="--c:${l.color}">${icon(IC[k])}<b>${esc(l.n)} · ${esc(l.time)}</b><small>${esc(l.speed)}</small></li>`; }).join('') : '';
+    $('#pyr').innerHTML = `<svg viewBox="0 0 ${big ? 280 : 410} 212" role="img" aria-label="A pyramid in three layers. Top notes last about 15 minutes, heart notes up to about 3 hours, base notes for many hours.">` +
+      LAYERS.map(k => { const l = D.layers[k]; return `<g class="tier" data-tier="${k}" style="--c:${l.color}"><path d="${P[k]}"/><text class="tier-n" x="140" y="${NY[k]}">${l.n.toUpperCase()}</text></g>` + (big ? '' : `<g>` +
+        `<use href="#i-${IC[k]}" x="${LX[k]}" y="${LY[k] - 13}" width="16" height="16" style="color:${l.color}"/><text class="tier-t" x="${LX[k] + 21}" y="${LY[k]}">${esc(l.time)}</text><text class="tier-s" x="${LX[k]}" y="${LY[k] + 17}">${esc(l.speed)}</text></g>`); }).join('') + `</svg>`;
   }
   function renderComp() {
     const c = D.comps.find(x => x.id === S.comp) || D.comps[0]; S.comp = c.id;
@@ -284,12 +320,12 @@
   function renderSources() { $('#sources').innerHTML = D.sources.map(s => `<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join(''); }
 
   /* ---------- pop-up cards ---------- */
-  let lastFocus = null;
-  function openSheet(html) {
-    if ($('#sheet').hidden) lastFocus = document.activeElement;   // keep the first opener when one card links to another
-    $('#sheet-body').innerHTML = html + lvlHTML();
+  let lastFocus = null, sheetFrom = null;
+  function openSheet(html, from) {
+    if ($('#sheet').hidden) { lastFocus = document.activeElement; sheetFrom = from || lastFocus; }   // keep the first opener when one card links to another
+    $('#sheet-body').innerHTML = html + ctlHTML();
     $('#sheet').hidden = false;
-    setLevel(S.level);
+    syncCtl();
     const card = $('.sheet-card'); card.scrollTop = 0; card.focus();
   }
   function closeSheet() { const sh = $('#sheet'); if (sh.hidden) return; sh.hidden = true; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
@@ -308,13 +344,14 @@
 
   /* ---------- one click handler for the whole page ---------- */
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-level],[data-note],[data-term],[data-close],[data-tab],[data-vial],[data-seg-go],[data-seg-step],[data-seg],[data-star],[data-comp],[data-str],[data-step],[data-badge],[data-smell],[data-era],[data-myth],[data-myth-reset],[data-ans],[data-quiz-reset],[data-cat],#play-time');
+    const t = e.target.closest('[data-size],[data-level],[data-note],[data-term],[data-close],[data-tab],[data-vial],[data-seg-go],[data-seg-step],[data-seg],[data-star],[data-comp],[data-str],[data-step],[data-badge],[data-smell],[data-era],[data-myth],[data-myth-reset],[data-ans],[data-quiz-reset],[data-cat],#play-time');
     if (!t) return;
     const d = t.dataset;
-    if (d.level) { const y = t.getBoundingClientRect().top; setLevel(d.level); save(); const dy = t.getBoundingClientRect().top - y; if (dy) window.scrollBy(0, dy); return; }
+    if (d.size) { reflow(t, () => { setText(d.size); buildPyr(); updateTime(); }); if (vaporSize) vaporSize(); save(); return; }
+    if (d.level) { reflow(t, () => setLevel(d.level)); save(); return; }
     if (t.hasAttribute('data-close')) { closeSheet(); return; }
-    if (d.note) { const h = noteCard(d.note); if (h) openSheet(h); return; }
-    if (d.term) { const h = termCard(d.term); if (h) openSheet(h); return; }
+    if (d.note) { const h = noteCard(d.note); if (h) openSheet(h, t); return; }
+    if (d.term) { const h = termCard(d.term); if (h) openSheet(h, t); return; }
     if (d.tab) { goVial(d.tab, false); const nb = $(`.vtab[data-tab="${d.tab}"]`); if (nb) nb.focus(); return; }
     if (d.vial) { closeSheet(); goVial(d.vial, true); return; }
     if (d.segGo) { closeSheet(); goSeg(d.segGo, true); return; }
@@ -370,6 +407,7 @@
   }
 
   /* ---------- the vapor rising off the test strips ---------- */
+  let vaporSize = null;
   function vapor() {
     const cv = $('#vapor'), box = $('#strips');
     if (!cv || !cv.getContext) return;
@@ -395,9 +433,13 @@
       raf = visible ? requestAnimationFrame(tick) : 0;
     }
     size();
-    if (reduceMotion) { src.forEach(s => { for (let i = 0; i < 7; i++) ps.push(spawn(s, .4 + Math.random() * 2.2)); }); draw(); return; }
+    if (reduceMotion) {
+      const still = () => { ps = []; src.forEach(s => { for (let i = 0; i < 7; i++) ps.push(spawn(s, .4 + Math.random() * 2.2)); }); draw(); };
+      still(); vaporSize = () => { size(); still(); }; return;
+    }
     src.forEach(s => { for (let i = 0; i < 5; i++) ps.push(spawn(s, Math.random() * 2.4)); });
     raf = requestAnimationFrame(tick);
+    vaporSize = size;
     window.addEventListener('resize', size);
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf) { last = 0; raf = requestAnimationFrame(tick); } }).observe(box);
   }
@@ -406,11 +448,12 @@
   function start(d) {
     load();
     if (d && typeof d === 'object') Object.keys(S).forEach(k => { if (d[k] != null && typeof d[k] === typeof S[k] && Array.isArray(d[k]) === Array.isArray(S[k])) S[k] = d[k]; });
-    $$('.lvl-slot').forEach(el => { el.innerHTML = lvlHTML(); });
-    setLevel(S.level);
+    $$('.lvl-slot').forEach(el => { el.innerHTML = ctlHTML(!!el.closest('.hero')); });
+    setLevel(S.level); setText(S.text);
     renderVials(); buildWheel(); renderSeg(); buildPyr(); renderComp(); renderStr();
     renderNose(); renderChord(); renderFacts(); renderHistory(); renderMyths(); renderQuiz(); renderWords(); renderSources();
     spy(); vapor();
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe($('main .wrap')); else window.addEventListener('resize', fit);
   }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => S);

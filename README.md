@@ -1,6 +1,6 @@
 # How to smell
 
-An interactive pocket guide to fragrance. Three sample vials decoded note by note, a tappable scent map, how a perfume changes over time, how the nose and brain detect smell, a history timeline, a myth-or-fact game, a find-your-family quiz and a glossary. Every chapter has a Simple and a Detailed reading level.
+An interactive pocket guide to fragrance. Three sample vials decoded note by note, a tappable scent map, how a perfume changes over time, how the nose and brain detect smell, a history timeline, a myth-or-fact game, a find-your-family quiz and a glossary. Every chapter has a Simple and a Detailed reading level, and a text-size control (Regular, Large, Largest).
 
 ## How it is built
 
@@ -11,7 +11,9 @@ Plain static files. No build step and no dependencies.
 - `app.js`: behaviour
 - `icons.js`: the icon sprite
 
-Fonts load from Google Fonts. Scores and quiz answers stay in the visitor's own browser (localStorage). Nothing is sent anywhere.
+Fonts load from Google Fonts. Scores, quiz answers and the chosen reading level and text size stay in the visitor's own browser (localStorage). Nothing is sent anywhere.
+
+Text sizes are in `rem`, so the text-size control only changes the root font size. `app.js` sets `data-fit` on `<html>` when large text meets a narrow screen, and the side-by-side layouts stack.
 
 ## Run it
 
