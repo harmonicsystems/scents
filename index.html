@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-level="simple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to smell</title>
+<meta name="claude:search" content="An interactive pocket guide to fragrance called How to smell. It explains three perfume samples note by note, maps the scent families on a tappable wheel, shows how a perfume changes over time, and illustrates how the nose and brain detect smell, with a history timeline, a myth-or-fact game, a find-your-family quiz and a glossary. Dark, colorful, icon-led design with a Simple and Detailed reading level switch. A perfume explainer, fragrance wheel and scent primer for beginners.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap" rel="stylesheet">
+<style>
+:root{ /* plan: a night-time field codex. deep pine-ink ground, flat vivid colours that each mean one thing, paper test strips as the motif; chunky grotesque display over a hyperlegible body; one reading column, icons carry every idea */
+  --ink:#0E1A1C; --panel:#15272A; --panel2:#1D3438; --line:#2E494E; --text:#F1F4EE; --dim:#A9BBB8; --paper:#F4EFE3; --paperink:#14201F;
+  --fresh:#C8E25A; --floral:#FF93BD; --amber:#FFB84A; --woody:#D9A873;
+  --v1:#FF7F4D; --v2:#52D6A4; --v3:#AFA1FF;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif; --body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark; }
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+body{margin:0;background:var(--ink);color:var(--text);font:17px/1.55 var(--body);overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+a{color:inherit} h1,h2,h3,h4,p{margin:0} :focus-visible{outline:3px solid var(--paper);outline-offset:2px;border-radius:6px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+
+<!-- ============ shared parts ============ -->
+<style>
+.ic{width:1.25em;height:1.25em;flex:none;vertical-align:-.22em}
+.lv-d{display:none} :root[data-level="deep"] .lv-d{display:inline} .lv-d::before{content:" "}
+.term{display:inline;border-bottom:2px dotted var(--amber);font-weight:600}
+.label{font:500 12.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--paper)) 16%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--paper)) 45%,transparent);font:600 14px/1.15 var(--body);white-space:nowrap}
+.chip .ic{color:var(--c,var(--paper))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--mono);letter-spacing:.04em;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.08)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:var(--paper);color:var(--paperink);font:700 15px/1 var(--body)}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.pick{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 6px;margin:0 -18px;scrollbar-width:none} .pick::-webkit-scrollbar{display:none}
+.pick button{flex:none;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:600 14px/1 var(--body);color:var(--dim)}
+.pick button[aria-pressed="true"]{background:var(--paper);color:var(--paperink);border-color:transparent}
+.lvl{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.lvl button{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font:600 13.5px/1 var(--body);color:var(--dim)}
+.lvl button[aria-pressed="true"]{background:var(--text);color:var(--ink)}
+.ch{padding:60px 0 6px;scroll-margin-top:60px}
+.ch-top{display:flex;align-items:center;gap:14px}
+.ch-ic{flex:none;width:54px;height:54px;border-radius:17px;background:var(--paper);color:var(--paperink);display:grid;place-items:center;transform:rotate(-4deg)} .ch-ic .ic{width:32px;height:32px}
+.ch h2{font:800 clamp(34px,9.4vw,54px)/.94 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.ch-deck{margin:16px 0 14px;max-width:36em;font-size:18px}
+.ch h3{font:800 25px/1.05 var(--display);letter-spacing:-.01em;margin:38px 0 10px;text-wrap:balance}
+.ch .lvl{margin-bottom:20px}
+.cap{font-size:14.5px;color:var(--dim);margin-top:10px}
+</style>
+
+<!-- ============ chapter bar ============ -->
+<style>
+.bar{position:sticky;top:0;z-index:20;background:rgba(14,26,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;gap:4px;max-width:720px;margin:0 auto;padding:8px 12px;overflow-x:auto;scrollbar-width:none} .bar-in::-webkit-scrollbar{display:none}
+.bar a{flex:none;display:flex;align-items:center;gap:7px;height:40px;min-width:42px;justify-content:center;padding:0 10px;border-radius:999px;color:var(--dim);text-decoration:none;font:700 14px/1 var(--body);white-space:nowrap}
+.bar a .ic{width:22px;height:22px}
+.bar a span{display:none}
+.bar a[aria-current="true"]{background:var(--paper);color:var(--paperink);padding:0 14px 0 11px} .bar a[aria-current="true"] span{display:inline}
+@media (min-width:660px){.bar a span{display:inline}.bar a{padding:0 12px}.bar-in{max-width:900px}}
+@media (min-width:900px){.bar-in{justify-content:center}}
+</style>
+<nav class="bar" aria-label="Chapters"><div class="bar-in" id="bar">
+  <a href="#vials"><svg class="ic" aria-hidden="true"><use href="#i-test-pipe"/></svg><span>Your vials</span></a>
+  <a href="#map"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Scent map</span></a>
+  <a href="#time"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg><span>Time</span></a>
+  <a href="#nose"><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg><span>Your nose</span></a>
+  <a href="#history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></a>
+  <a href="#play"><svg class="ic" aria-hidden="true"><use href="#i-puzzle"/></svg><span>Play</span></a>
+  <a href="#words"><svg class="ic" aria-hidden="true"><use href="#i-vocabulary"/></svg><span>Words</span></a>
+</div></nav>
+
+<!-- ============ hero ============ -->
+<style>
+.hero{padding:30px 0 10px}
+.eyebrow{font:500 13px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);display:flex;gap:8px;align-items:center}
+.hero h1{font:800 clamp(64px,21vw,140px)/.82 var(--display);letter-spacing:-.035em;margin:16px 0 18px}
+.hero h1 b{display:block;font-weight:800;color:var(--v1)} .hero h1 b i{display:inline-block;font-style:normal;animation:waft 4.5s ease-in-out infinite}
+.hero h1 b i:nth-child(2){animation-delay:-.9s}.hero h1 b i:nth-child(3){animation-delay:-1.8s}.hero h1 b i:nth-child(4){animation-delay:-2.7s}.hero h1 b i:nth-child(5){animation-delay:-3.6s}
+@keyframes waft{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-.07em) rotate(-2.5deg)}}
+.deck{font-size:19px;max-width:33em}
+.hero .lvl{margin-top:18px}
+.strips{position:relative;display:flex;justify-content:center;align-items:flex-end;height:330px;margin:6px 0 0}
+#vapor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.strip{position:relative;width:92px;height:232px;margin:0 -5px;border-radius:12px 12px 6px 6px;background:linear-gradient(to bottom,var(--c) 0 24%,color-mix(in srgb,var(--c) 32%,var(--paper)) 38%,var(--paper) 52%);color:var(--paperink);transform:rotate(var(--r));transform-origin:50% 125%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding:0 6px 16px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.4);transition:transform .2s}
+.strip:hover,.strip:focus-visible{transform:rotate(var(--r)) translateY(-10px)}
+.strip-no{font:600 12px/1 var(--mono);opacity:.62}
+.strip-n{font:800 15px/1.04 var(--display);letter-spacing:-.01em}
+.strip-h{font:500 10.5px/1.15 var(--mono);opacity:.72}
+.strips-cap{text-align:center;color:var(--dim);font-size:14.5px;margin-top:12px;display:flex;gap:8px;justify-content:center;align-items:center}
+.how{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;counter-reset:how}
+.how li{display:grid;grid-template-columns:46px 1fr;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);counter-increment:how}
+.how-ic{position:relative;width:46px;height:46px;border-radius:50%;background:var(--panel2);display:grid;place-items:center} .how-ic .ic{width:26px;height:26px}
+.how-ic::after{content:counter(how);position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:var(--paper);color:var(--paperink);font:700 12px/20px var(--mono);text-align:center}
+.how b{display:block;font:700 17px/1.2 var(--body)} .how span{color:var(--dim);font-size:15px;line-height:1.35;display:block}
+</style>
+<header class="hero" id="top"><div class="wrap">
+  <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>From your Secret Santa</p>
+  <h1>How to <b aria-label="smell"><i>s</i><i>m</i><i>e</i><i>l</i><i>l</i></b></h1>
+  <p class="deck"><span class="lv-s">Three vials came with this page. Here is what's inside them, how your nose reads a smell, and where perfume came from. Tap anything that looks tappable.</span><span class="lv-d">Every chapter has two reading levels. Simple is the short version. Detailed adds the chemistry, the names and the dates.</span></p>
+  <div class="lvl-slot"></div>
+  <div class="strips" id="strips">
+    <canvas id="vapor" aria-hidden="true"></canvas>
+    <button type="button" class="strip" data-vial="paradigme" style="--c:var(--v2);--r:-8deg"><span class="strip-no">N°1</span><span class="strip-n">Paradigme</span><span class="strip-h">Prada</span></button>
+    <button type="button" class="strip" data-vial="outlaws" style="--c:var(--v3);--r:0deg"><span class="strip-no">N°2</span><span class="strip-n">Band of Outlaws</span><span class="strip-h">West Third Brand</span></button>
+    <button type="button" class="strip" data-vial="mezcal" style="--c:var(--v1);--r:8deg"><span class="strip-no">N°3</span><span class="strip-n">Mezcal Negra</span><span class="strip-h">Kelly + Jones</span></button>
+  </div>
+  <p class="strips-cap"><svg class="ic" aria-hidden="true"><use href="#i-hand-click"/></svg>Tap a strip to open that vial</p>
+
+  <h2 class="label" style="margin-top:34px"><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg>First, the 5-step sniff</h2>
+  <ol class="how">
+    <li><span class="how-ic"><svg class="ic" aria-hidden="true"><use href="#i-spray"/></svg></span><div><b>One dab or spray</b><span>Back of your hand, or a strip of paper.</span></div></li>
+    <li><span class="how-ic"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div><b>Wait 10 seconds</b><span>Let the alcohol flash off first.</span></div></li>
+    <li><span class="how-ic"><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg></span><div><b>Three short sniffs</b><span>Short sniffs beat one long breath.</span></div></li>
+    <li><span class="how-ic"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></span><div><b>Name one thing</b><span>Any word counts. Lemon. Campfire. Grandpa's truck.</span></div></li>
+    <li><span class="how-ic"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg></span><div><b>Come back in 30 minutes</b><span>It will have changed. The second smell is the real one.</span></div></li>
+  </ol>
+</div></header>
+
+<main>
+
+<!-- ============ 1. your vials ============ -->
+<style>
+.vtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:74px;padding:10px 6px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font:700 14.5px/1.1 var(--body);text-align:center}
+.vtab i{width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--ink);font:700 13px/26px var(--mono);font-style:normal}
+.vtab[aria-selected="true"]{background:var(--c);color:var(--ink);border-color:transparent} .vtab[aria-selected="true"] i{background:var(--ink);color:var(--c)}
+.vcard{margin-top:10px;border-radius:24px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.vhead{padding:20px 18px 18px;background:var(--c);color:var(--ink)}
+.vhead .tag{background:rgba(14,26,28,.14)} .vhead .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vhead h3{font:800 clamp(34px,10vw,46px)/.92 var(--display);letter-spacing:-.02em;margin:12px 0 10px}
+.vhead p{font-size:17.5px;line-height:1.45;font-weight:500}
+.vbody{padding:20px 18px 20px;display:grid;gap:26px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.note{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 11px;border-radius:16px;background:var(--panel2);text-align:center;transition:transform .15s}
+.note:active{transform:scale(.96)}
+.note-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)} .note-ic .ic{width:27px;height:27px}
+.note-n{font:600 13.5px/1.15 var(--body)}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.phases li{position:relative;padding:0 0 18px 30px}
+.phases li::before{content:"";position:absolute;left:7px;top:8px;bottom:-8px;width:2px;background:var(--line)} .phases li:last-child::before{display:none} .phases li:last-child{padding-bottom:0}
+.phases li::after{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid var(--panel)}
+.phases h4{font:500 12.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.phases .chips{margin-bottom:8px}
+.callout{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:14px;border-radius:16px;background:var(--panel2)}
+.callout-ic{width:44px;height:44px;border-radius:13px;background:var(--c,var(--amber));color:var(--ink);display:grid;place-items:center} .callout-ic .ic{width:26px;height:26px}
+.callout b{display:block;font:800 18px/1.15 var(--display);margin-bottom:4px}
+.where{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rate{display:grid;gap:14px}
+.rate-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.rate-row span{font-weight:600}
+.stars{display:flex;gap:2px}
+.stars button{width:40px;height:40px;display:grid;place-items:center;color:var(--line);border-radius:10px}
+.stars button .ic{width:30px;height:30px}
+.stars button[aria-pressed="true"]{color:var(--amber)} .stars button[aria-pressed="true"] .ic{fill:currentColor}
+.words-in{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--ink);color:var(--text);font:inherit}
+.words-in::placeholder{color:var(--dim)}
+.rank{margin-top:22px;padding:16px;border-radius:18px;border:1px dashed var(--line)}
+.rank ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rank li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;font-weight:600}
+.rank li i{width:24px;height:24px;border-radius:50%;background:var(--c);color:var(--ink);font:700 12px/24px var(--mono);font-style:normal;text-align:center}
+.rank .bar-t{grid-column:2/4;height:8px;border-radius:99px;background:var(--panel2);overflow:hidden} .rank .bar-t b{display:block;height:100%;background:var(--c);border-radius:99px}
+.order{display:grid;grid-template-columns:28px 1fr;gap:12px;margin-top:16px;color:var(--dim);font-size:15.5px}
+</style>
+<section class="ch" id="vials"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-test-pipe"/></svg></span><h2>Your three vials</h2></div>
+  <p class="ch-deck"><span class="lv-s">Tap a vial. See what's in it, what to sniff for, and give it a score.</span><span class="lv-d">The notes are the ones each brand publishes. The timing is a prediction from those notes. Your skin has the final say.</span></p>
+  <div class="lvl-slot"></div>
+  <div id="vials-root"></div>
+</div></section>
+
+<!-- ============ 2. scent map ============ -->
+<style>
+.wheel{max-width:420px;margin:6px auto 0;scroll-margin-top:70px}
+.wheel svg{display:block;width:100%;height:auto;overflow:visible}
+.seg{cursor:pointer;transition:transform .2s} .seg.on{transform:translate(var(--dx),var(--dy))} .seg:focus-visible{outline:none} .seg:focus-visible .seg-p{stroke:var(--paper);stroke-width:3}
+.seg-p{fill:var(--c);fill-opacity:.2;stroke:var(--ink);stroke-width:2;transition:fill-opacity .2s}
+.seg use{color:var(--c)}
+.seg.on .seg-p{fill-opacity:1} .seg.on use{color:var(--ink)}
+.fam-p{fill:var(--c);stroke:var(--ink);stroke-width:2}
+.fam-t{font:700 11.5px/1 var(--mono);letter-spacing:.16em;fill:var(--ink);pointer-events:none}
+.hub-t{font:800 13.5px/1 var(--display);fill:var(--text);text-anchor:middle}
+.hub-s{font:500 9.5px/1 var(--mono);letter-spacing:.1em;fill:var(--dim);text-anchor:middle;text-transform:uppercase}
+.mk{cursor:pointer} .mk circle{fill:var(--c);stroke:var(--ink);stroke-width:2.5} .mk text{font:700 11px/1 var(--mono);fill:var(--ink);text-anchor:middle;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin:14px 0 0;font-size:14px;color:var(--dim)}
+.legend span{display:flex;align-items:center;gap:6px} .legend i{width:20px;height:20px;border-radius:50%;background:var(--c);color:var(--ink);font:700 11px/20px var(--mono);font-style:normal;text-align:center}
+.spanel{margin-top:16px;border-radius:24px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.spanel-h{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;padding:16px 18px;background:var(--c);color:var(--ink)}
+.spanel-ic{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--c);display:grid;place-items:center} .spanel-ic .ic{width:32px;height:32px}
+.spanel-h h3{font:800 30px/.95 var(--display);margin:0 0 4px}
+.spanel-h small{font:500 12.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.spanel-b{padding:18px;display:grid;gap:20px}
+.vibes{display:flex;flex-wrap:wrap;gap:8px} .vibes span{font:800 17px/1 var(--display);padding:8px 12px;border-radius:10px;background:var(--panel2)}
+.exs{list-style:none;margin:0;padding:0;display:grid;gap:6px} .exs li{display:flex;gap:10px;align-items:baseline} .exs li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
+.inbox{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--vc) 18%,transparent);border:1px solid var(--vc);font-weight:600}
+.inbox{width:100%;text-align:left} .inbox span{flex:1} .inbox i .ic{width:15px;height:15px;vertical-align:-3px} .legend i .ic{width:13px;height:13px;vertical-align:-2px} .inbox i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--vc);color:var(--ink);font:700 13px/26px var(--mono);font-style:normal;text-align:center}
+.stepper{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+</style>
+<section class="ch" id="map"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg></span><h2>The scent map</h2></div>
+  <p class="ch-deck"><span class="lv-s">Perfumes are sorted into families, the way music is sorted into genres. Neighbours on the wheel smell alike. Tap a slice.</span><span class="lv-d">This map blends the four families of Michael Edwards's Fragrance Wheel (the chart most shops use, first drawn in 1992) with a few names perfumers use, such as gourmand. It is a simplified sketch, not the official wheel.</span></p>
+  <div class="lvl-slot"></div>
+  <figure class="wheel" style="margin-left:auto;margin-right:auto"><div id="wheel"></div>
+    <figcaption class="legend" id="legend"></figcaption></figure>
+  <div id="seg-panel"></div>
+</div></section>
+
+<!-- ============ 3. time ============ -->
+<style>
+.pyr{max-width:440px;margin:0 auto}
+.pyr svg{display:block;width:100%;height:auto}
+.tier{transition:opacity .25s} .tier path{fill:var(--c);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.tier-n{font:800 15px/1 var(--display);fill:var(--ink);text-anchor:middle;letter-spacing:.04em}
+.tier-t{font:700 14px/1 var(--mono);fill:var(--text)} .tier-s{font:500 12.5px/1 var(--mono);fill:var(--dim)}
+.clockrow{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+.now{flex:1;font:800 clamp(30px,9vw,42px)/1 var(--display)} .now small{display:block;font:500 12.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.round{flex:none;width:52px;height:52px;border-radius:50%;background:var(--paper);color:var(--paperink);display:grid;place-items:center} .round .ic{width:26px;height:26px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--fresh),var(--floral) 38%,var(--woody))}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--fresh),var(--floral) 38%,var(--woody))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);box-shadow:0 0 0 2px var(--paper)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);box-shadow:0 0 0 2px var(--paper)}
+.ends{display:flex;justify-content:space-between;font:500 12px/1 var(--mono);color:var(--dim);letter-spacing:.04em}
+.rows{display:grid;gap:8px;margin-top:16px}
+.row{display:grid;grid-template-columns:74px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--panel);border-left:6px solid var(--c);transition:opacity .25s}
+.row>b{font:800 16px/1 var(--display)} .row>b small{display:block;margin-top:6px;font:500 10.5px/1.2 var(--mono);color:var(--dim);letter-spacing:.03em;text-transform:uppercase}
+.row .none{color:var(--dim);font-size:14.5px} .row.loud{box-shadow:inset 0 0 0 2px var(--c)} .row.loud>b::after{content:"loudest now";display:block;margin-top:6px;font:600 10.5px/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--c)}
+.speed{display:inline-flex;gap:3px;align-items:flex-end;height:14px} .speed i{width:5px;border-radius:2px;background:var(--line)} .speed i.f{background:var(--c,var(--paper))} .speed i:nth-child(1){height:6px}.speed i:nth-child(2){height:10px}.speed i:nth-child(3){height:14px}
+.str{display:grid;gap:6px;margin-top:6px}
+.str-row{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;width:100%;padding:11px 12px;border-radius:14px;border:1px solid transparent}
+.str-row[aria-pressed="true"]{background:var(--panel);border-color:var(--line)}
+.str-row b{font:800 17px/1 var(--display)} .str-row small{display:block;font:500 11px/1.2 var(--mono);color:var(--dim);margin-top:4px}
+.track{position:relative;height:22px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%),var(--panel2)}
+.track i{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--amber)}
+.axis{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:0 12px;font:500 11px/1 var(--mono);color:var(--dim)} .axis div{display:flex;justify-content:space-between}
+.str-info{margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--panel)}
+.str-info h4{font:800 20px/1.1 var(--display);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+<section class="ch" id="time"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg></span><h2>A smell that changes</h2></div>
+  <p class="ch-deck"><span class="lv-s">A perfume is not one smell. It is a short film in three scenes: top, heart and base. Drag the slider to watch it play.</span><span class="lv-d">The order comes from physics. Small, light molecules evaporate in minutes. Big, heavy ones cling to skin for hours. Perfumers stack them so each scene hands over to the next.</span></p>
+  <div class="lvl-slot"></div>
+  <figure class="pyr" style="margin-left:auto;margin-right:auto"><div id="pyr"></div></figure>
+  <div class="clockrow"><div class="now" id="now" aria-live="polite"></div><button type="button" class="round" id="play-time" aria-label="Play the whole day"><svg class="ic" aria-hidden="true"><use href="#i-player-play"/></svg></button></div>
+  <input type="range" id="time-range" min="0" max="100" step="1" value="0" aria-label="Time since spraying">
+  <div class="ends"><span>just sprayed</span><span>10 hours later</span></div>
+  <p class="label" style="margin-top:22px"><svg class="ic" aria-hidden="true"><use href="#i-perfume"/></svg>Pick a perfume to watch</p>
+  <div class="pick" id="comp-pick"></div>
+  <div class="rows" id="rows"></div>
+  <p class="cap" id="comp-note"></p>
+
+  <h3>How strong is the bottle?</h3>
+  <p style="max-width:36em"><span class="lv-s">Those French words on the label tell you how much scented oil is inside. More oil usually means it lasts longer.</span><span class="lv-d" id="str-note-d"></span></p>
+  <div class="str" id="str" style="margin-top:16px"></div>
+  <div class="axis"><span></span><div><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div></div>
+  <p class="cap">Share of scented oil in the bottle. Typical ranges, not rules.</p>
+  <div class="str-info" id="str-info"></div>
+</div></section>
+
+<!-- ============ 4. your nose ============ -->
+<style>
+.nosefig{margin:0 auto;max-width:460px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--ink)}
+.nosefig svg{display:block;width:100%;height:auto}
+.n-head{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.n-brain{fill:var(--panel2);stroke:var(--line);stroke-width:2} .n-fold{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.n-air{fill:none;stroke:rgba(255,255,255,.1);stroke-width:18;stroke-linecap:round;stroke-linejoin:round} .n-mouth{stroke-width:12}
+.n-part{opacity:.38;transition:opacity .3s} .n-part.on{opacity:1}
+.n-lab{font:500 11.5px/1 var(--mono);fill:var(--dim);text-anchor:middle}
+.n-badge circle{fill:var(--ink);stroke:var(--dim);stroke-width:2;transition:fill .3s} .n-badge text{font:700 12.5px/1 var(--mono);fill:var(--text);text-anchor:middle}
+.n-badge.on circle{fill:var(--paper);stroke:var(--paper)} .n-badge.on text{fill:var(--ink)}
+.n-badge{cursor:pointer}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.steps button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font:700 13px/1 var(--body);color:var(--dim)}
+.steps button .ic{width:24px;height:24px}
+.steps button[aria-pressed="true"]{background:var(--paper);color:var(--paperink);border-color:transparent}
+.stepcard{margin-top:10px;padding:16px 18px;border-radius:18px;background:var(--panel);min-height:7.5em}
+.stepcard h4{font:800 22px/1.1 var(--display);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.stepcard .btn{margin-top:14px;padding:9px 14px;font-size:14.5px} .stepcard h4 i{width:28px;height:28px;border-radius:50%;background:var(--paper);color:var(--paperink);font:700 14px/28px var(--mono);font-style:normal;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:400px;margin:18px auto 6px}
+.key{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;position:relative}
+.key::before{content:"";width:100%;height:100%;border-radius:50%;background:var(--kc);opacity:var(--o,0);transform:scale(calc(.45 + var(--o,0)*.55));transition:opacity .35s,transform .35s}
+.keys-cap{text-align:center;font:500 12px/1.3 var(--mono);color:var(--dim);letter-spacing:.04em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:6px}
+.fact{padding:16px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.fact-top{display:flex;align-items:flex-end;gap:10px;margin-bottom:8px}
+.fact-big{font:800 52px/.82 var(--display);letter-spacing:-.03em;color:var(--fc)}
+.fact-unit{font:500 12px/1.15 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding-bottom:2px}
+.fact p{font-size:15.5px;line-height:1.45}
+.differ{display:grid;gap:10px}
+</style>
+<section class="ch" id="nose"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg></span><h2>How your nose works</h2></div>
+  <p class="ch-deck"><span class="lv-s">A smell is made of tiny molecules floating in the air. Getting from there to "that's a campfire" takes five steps and less than a second. Tap through them.</span><span class="lv-d">Smell is the one sense wired almost straight into the brain's emotion and memory centres, with no relay stop on the way.</span></p>
+  <div class="lvl-slot"></div>
+  <figure class="nosefig">
+    <svg id="nose-svg" viewBox="0 0 340 320" role="img" aria-label="Side view of a head. A smell goes in through the nostril, lands on the smell patch at the top of the nose, travels up nerve cells to the smell bulb, and then into the brain's feeling and memory centres.">
+      <path class="n-head" d="M250 0C170 4 120 60 118 130L62 222Q54 236 74 242L98 246Q88 262 100 272Q90 284 104 294Q100 310 112 320L340 320L340 0Z"/>
+      <path class="n-brain" d="M140 104C140 44 220 8 340 10L340 214C306 222 276 214 262 190C250 166 228 128 200 116C180 110 160 112 140 104Z"/>
+      <path class="n-fold" d="M190 62C210 46 240 48 256 64M226 94C246 80 276 84 290 100M278 46C298 42 318 50 330 64"/>
+      <path class="n-air" d="M86 236C116 214 140 184 168 168C204 176 232 216 238 280L240 320"/>
+      <path class="n-air n-mouth" d="M110 284C150 286 200 288 236 296"/>
+      <g class="n-part" data-part="0">
+        <circle cx="20" cy="238" r="4" fill="var(--v1)"/><circle cx="38" cy="250" r="4" fill="var(--v2)"/><circle cx="54" cy="256" r="4" fill="var(--v3)"/><circle cx="30" cy="222" r="3" fill="var(--v2)"/>
+        <path d="M34 262Q60 272 80 250" fill="none" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/><path d="M72 249L81 249L78 258" fill="none" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g class="n-part" data-part="1"><path d="M146 172Q168 150 194 164" fill="none" stroke="var(--amber)" stroke-width="8" stroke-linecap="round"/></g>
+      <g class="n-part" data-part="2" fill="none" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round">
+        <path d="M152.7 166.2L156 134M161.9 161L164 136M171.5 158.7L173 137M181.2 159.3L182 136M189.8 162L191 133"/>
+        <g stroke="none"><circle cx="152.7" cy="166.2" r="4" fill="var(--v1)"/><circle cx="161.9" cy="161" r="4" fill="var(--v2)"/><circle cx="171.5" cy="158.7" r="4" fill="var(--v3)"/><circle cx="181.2" cy="159.3" r="4" fill="var(--v1)"/><circle cx="189.8" cy="162" r="4" fill="var(--v2)"/></g>
+      </g>
+      <g class="n-part" data-part="3"><ellipse cx="174" cy="126" rx="31" ry="11.5" transform="rotate(-6 174 126)" fill="var(--floral)"/></g>
+      <g class="n-part" data-part="4"><path d="M205 124C232 130 252 148 266 166" fill="none" stroke="var(--floral)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="282" cy="178" r="21" fill="var(--v1)" fill-opacity=".28" stroke="var(--v1)" stroke-width="2"/></g>
+      <text class="n-lab" x="42" y="298">scent in</text>
+      <text class="n-lab" x="170" y="226">smell patch</text>
+      <text class="n-lab" x="170" y="312">flavor route, from your mouth</text>
+      <text class="n-lab" x="334" y="218" style="text-anchor:end">feelings + memory</text>
+      <text class="n-lab" x="296" y="34">brain</text>
+      <g class="n-badge" data-badge="0" role="button" tabindex="0" aria-label="Step 1, sniff"><circle cx="42" cy="276" r="11"/><text x="42" y="280.5">1</text></g>
+      <g class="n-badge" data-badge="1" role="button" tabindex="0" aria-label="Step 2, land"><circle cx="170" cy="196" r="11"/><text x="170" y="200.5">2</text></g>
+      <g class="n-badge" data-badge="2" role="button" tabindex="0" aria-label="Step 3, click"><circle cx="130" cy="150" r="11"/><text x="130" y="154.5">3</text></g>
+      <g class="n-badge" data-badge="3" role="button" tabindex="0" aria-label="Step 4, sort"><circle cx="174" cy="126" r="11"/><text x="174" y="130.5">4</text></g>
+      <g class="n-badge" data-badge="4" role="button" tabindex="0" aria-label="Step 5, feel"><circle cx="282" cy="178" r="11"/><text x="282" y="182.5">5</text></g>
+    </svg>
+  </figure>
+  <div class="steps" id="steps"></div>
+  <div class="stepcard" id="stepcard" aria-live="polite"></div>
+
+  <h3>A smell is a chord</h3>
+  <p style="max-width:36em" id="chord-text"></p>
+  <div class="keys" id="keys" aria-hidden="true"></div>
+  <p class="keys-cap" id="keys-cap"></p>
+  <div class="pick" id="smell-pick" style="justify-content:safe center;margin-top:12px"></div>
+
+  <h3>Your nose in numbers</h3>
+  <div class="facts" id="facts"></div>
+
+  <h3>Why you and a friend can disagree</h3>
+  <div class="differ" id="differ"></div>
+</div></section>
+
+<!-- ============ 5. history ============ -->
+<style>
+.tl{list-style:none;margin:18px 0 0;padding:0}
+.tl li{position:relative;display:grid;grid-template-columns:52px 1fr;gap:14px;padding-bottom:22px}
+.tl li::before{content:"";position:absolute;left:25px;top:52px;bottom:0;width:2px;background:var(--line)} .tl li:last-child::before{display:none}
+.tl-ic{width:52px;height:52px;border-radius:50%;background:var(--panel2);border:2px solid var(--ec);color:var(--ec);display:grid;place-items:center} .tl-ic .ic{width:27px;height:27px}
+.tl-y{font:700 13px/1 var(--mono);letter-spacing:.05em;color:var(--ec);margin:4px 0 6px}
+.tl h4{font:800 21px/1.1 var(--display);margin-bottom:6px;text-wrap:balance}
+.tl p{font-size:16px;line-height:1.5}
+</style>
+<section class="ch" id="history"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg></span><h2>4,000 years of smelling good</h2></div>
+  <p class="ch-deck"><span class="lv-s">People have been making perfume for at least 4,000 years. Here are the big moments.</span><span class="lv-d">Three inventions changed everything: distilling (to capture a scent), alcohol (to carry it) and chemistry (to invent smells nature never made).</span></p>
+  <div class="lvl-slot"></div>
+  <div class="pick" id="eras"></div>
+  <ol class="tl" id="tl"></ol>
+</div></section>
+
+<!-- ============ 6. play ============ -->
+<style>
+.score{display:flex;align-items:center;gap:10px;font:800 20px/1 var(--display);margin:4px 0 12px} .score{flex-wrap:wrap} .score>.ic{width:26px;height:26px;color:var(--amber)} .score .btn{padding:8px 12px;font-size:14px}
+.myths{display:grid;gap:10px}
+.myth{padding:16px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.myth-q{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;font:700 18px/1.25 var(--body)}
+.myth-q .how-ic{width:40px;height:40px} .myth-q .how-ic::after{display:none} .myth-q .ic{width:22px;height:22px}
+.myth-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.myth-b button{padding:12px;border-radius:12px;border:1px solid var(--line);font:800 17px/1 var(--display);text-align:center;display:flex;justify-content:center;gap:8px;align-items:center}
+.myth-a{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.verdict{display:inline-flex;align-items:center;gap:8px;font:800 17px/1 var(--display);padding:8px 12px;border-radius:10px;margin-bottom:10px}
+.verdict.ok{background:var(--v2);color:var(--ink)} .verdict.no{background:var(--v1);color:var(--ink)}
+.quiz{padding:18px;border-radius:24px;background:var(--panel);border:1px solid var(--line)}
+.dots{display:flex;gap:6px;margin-bottom:14px} .dots i{flex:1;height:6px;border-radius:99px;background:var(--line)} .dots i.d{background:var(--paper)}
+.quiz h4{font:800 26px/1.05 var(--display);margin-bottom:14px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ans button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px;border-radius:16px;background:var(--panel2);font:700 15px/1.2 var(--body);text-align:center}
+.ans button .ic{width:34px;height:34px}
+.res-h{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:center;margin-bottom:12px}
+.res-ic{width:60px;height:60px;border-radius:50%;background:var(--c);color:var(--ink);display:grid;place-items:center} .res-ic .ic{width:34px;height:34px}
+.res-h h4{margin:0}
+.bars{display:grid;gap:6px;margin:14px 0} .bars div{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;font:500 12px/1 var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.bars span{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden} .bars b{display:block;height:100%;background:var(--c);border-radius:99px}
+.quiz .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+</style>
+<section class="ch" id="play"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-puzzle"/></svg></span><h2>Play</h2></div>
+  <p class="ch-deck">Two quick games. Bust some myths, then find out which scent family fits you.</p>
+  <div class="lvl-slot"></div>
+  <h3 style="margin-top:8px">Myth or fact?</h3>
+  <div class="score" id="score"></div>
+  <div class="myths" id="myths"></div>
+  <h3>Find your scent family</h3>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<!-- ============ 7. words ============ -->
+<style>
+.search{position:relative;margin-bottom:10px}
+.search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--dim)}
+.search input{width:100%;padding:14px 14px 14px 46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+.search input::placeholder{color:var(--dim)}
+.gloss{margin:16px 0 0;display:grid;gap:8px}
+.gloss div{padding:14px 16px;border-radius:16px;background:var(--panel)}
+.gloss dt{font:800 20px/1.1 var(--display);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:5px}
+.gloss dt small{font:500 12.5px/1 var(--mono);color:var(--amber);letter-spacing:.03em}
+.gloss dd{margin:0;font-size:16px;line-height:1.5}
+.empty{color:var(--dim);padding:18px 4px}
+</style>
+<section class="ch" id="words"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-vocabulary"/></svg></span><h2>Words to know</h2></div>
+  <p class="ch-deck">Perfume has its own slang, and half of it is French. Here is the cheat sheet.</p>
+  <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="gq" placeholder="Search a word" autocomplete="off" aria-label="Search the word list"></label>
+  <div class="pick" id="cats"></div>
+  <dl class="gloss" id="gloss"></dl>
+</div></section>
+
+</main>
+
+<!-- ============ footer ============ -->
+<style>
+footer{margin-top:64px;padding:30px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:15px}
+footer p{max-width:38em;margin-bottom:12px}
+footer details{margin:18px 0;border-radius:16px;background:var(--panel);padding:4px 16px}
+footer summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--text)}
+footer ol{margin:0 0 14px;padding-left:22px;display:grid;gap:8px} footer ol a{color:var(--text)}
+</style>
+<footer><div class="wrap">
+  <p>Made to go with a Secret Santa gift, December 2026. Keep the vials out of sunlight and heat and they will last.</p>
+  <p>The notes for each vial are the ones its maker publishes. What you will smell at each stage is a prediction from those notes, so trust your own nose over this page.</p>
+  <details><summary>Where the facts come from</summary><ol id="sources"></ol></details>
+  <p>Most icons are from Tabler Icons, used under the MIT licence.</p>
+</div></footer>
+
+<!-- ============ pop-up card ============ -->
+<style>
+.sheet{position:fixed;inset:0;z-index:50;display:grid;align-items:end}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(4,10,11,.7)}
+.sheet-card{position:relative;width:100%;max-width:560px;margin:0 auto;max-height:84%;overflow:auto;background:var(--panel2);border-radius:26px 26px 0 0;padding:24px 20px 30px;animation:rise .22s ease-out}
+@media (min-width:600px){.sheet{align-items:center}.sheet-card{border-radius:26px}}
+@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet-x{position:absolute;right:14px;top:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.card-ic{width:76px;height:76px;border-radius:50%;background:var(--c);color:var(--ink);display:grid;place-items:center;margin-bottom:14px} .card-ic .ic{width:42px;height:42px}
+.sheet h3{font:800 34px/.95 var(--display);letter-spacing:-.02em;margin-bottom:6px;padding-right:40px}
+.sheet .say{font:500 13.5px/1 var(--mono);color:var(--amber);margin-bottom:12px}
+.sheet .tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.sheet p{font-size:17.5px}
+.sheet .also{margin-top:16px;display:grid;gap:8px}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+    <button type="button" class="sheet-x" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

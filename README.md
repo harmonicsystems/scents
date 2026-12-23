@@ -1,0 +1,22 @@
+# How to smell
+
+An interactive pocket guide to fragrance. Three sample vials decoded note by note, a tappable scent map, how a perfume changes over time, how the nose and brain detect smell, a history timeline, a myth-or-fact game, a find-your-family quiz and a glossary. Every chapter has a Simple and a Detailed reading level.
+
+## How it is built
+
+Plain static files. No build step and no dependencies.
+
+- `index.html`: layout and styles
+- `data.js`: every word and fact on the page, at two reading levels (`s` simple, `d` extra detail)
+- `app.js`: behaviour
+- `icons.js`: the icon sprite
+
+Fonts load from Google Fonts. Scores and quiz answers stay in the visitor's own browser (localStorage). Nothing is sent anywhere.
+
+## Run it
+
+Open `index.html`, or serve the folder with `python3 -m http.server`.
+
+## Credits
+
+Most icons are from [Tabler Icons](https://tabler.io/icons) (MIT). Sources for the science and history are listed at the bottom of the page.
