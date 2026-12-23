@@ -453,7 +453,8 @@
     renderVials(); buildWheel(); renderSeg(); buildPyr(); renderComp(); renderStr();
     renderNose(); renderChord(); renderFacts(); renderHistory(); renderMyths(); renderQuiz(); renderWords(); renderSources();
     spy(); vapor();
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe($('main .wrap')); else window.addEventListener('resize', fit);
+    // re-check the fit when the column changes width (rotation, resize); a frame later, so the observer never re-triggers itself
+    if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(fit)).observe($('main .wrap')); else window.addEventListener('resize', fit);
   }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => S);
