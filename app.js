@@ -266,7 +266,7 @@
     const tally = { fresh: 0, floral: 0, amber: 0, woody: 0 };
     S.quiz.forEach(f => { if (tally[f] != null) tally[f]++; });
     const top = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0], r = D.quizResults[top], f = D.fams[top];
-    el.innerHTML = `<div class="res-h" style="--c:${f.color}"><span class="res-ic">${icon(f.icon)}</span><h4>${esc(r.t)}</h4></div><p>${esc(r.s)}</p>
+    el.innerHTML = `<div class="res-h" style="--c:${f.color}"><span class="res-ic">${icon(f.icon)}</span><h4>${esc(r.t)}</h4></div><p>${L(r)}</p>
       <div class="bars">${Object.keys(tally).map(k => `<div style="--c:${D.fams[k].color}">${D.fams[k].name}<span><b style="width:${tally[k] / D.quiz.length * 100}%"></b></span></div>`).join('')}</div>
       <p>${esc(r.v)}</p><p class="cap">At a perfume counter, say: “I'd like to try ${esc(r.ask)}.”</p>
       <div class="btns"><button type="button" class="btn" data-seg-go="${r.segs[0]}">${icon('compass')}Show me on the map</button><button type="button" class="btn ghost" data-vial="${r.vial}">${icon('test-pipe')}Open that vial</button><button type="button" class="btn ghost" data-quiz-reset>${icon('refresh')}Again</button></div>`;
@@ -276,9 +276,9 @@
   function renderWords() {
     $('#cats').innerHTML = D.cats.map(c => `<button type="button" data-cat="${c[0]}" aria-pressed="${c[0] === S.cat}">${esc(c[1])}</button>`).join('');
     const q = S.q.trim().toLowerCase();
-    const list = D.terms.filter(t => (S.cat === 'all' || t.cat === S.cat) && (!q || (t.t + ' ' + t.s).toLowerCase().includes(q)));
+    const list = D.terms.filter(t => (S.cat === 'all' || t.cat === S.cat) && (!q || (t.t + ' ' + t.s + ' ' + (t.d || '')).toLowerCase().includes(q)));
     $('#gloss').innerHTML = list.length
-      ? list.map(t => `<div><dt>${esc(t.t)}${t.say ? `<small>say: ${esc(t.say)}</small>` : ''}</dt><dd>${fmt(t.s)}</dd></div>`).join('')
+      ? list.map(t => `<div><dt>${esc(t.t)}${t.say ? `<small>say: ${esc(t.say)}</small>` : ''}</dt><dd>${L(t)}</dd></div>`).join('')
       : `<p class="empty">No word matches “${esc(S.q)}”. Try a shorter search.</p>`;
   }
   function renderSources() { $('#sources').innerHTML = D.sources.map(s => `<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join(''); }
@@ -286,7 +286,7 @@
   /* ---------- pop-up cards ---------- */
   let lastFocus = null;
   function openSheet(html) {
-    lastFocus = document.activeElement;
+    if ($('#sheet').hidden) lastFocus = document.activeElement;   // keep the first opener when one card links to another
     $('#sheet-body').innerHTML = html + lvlHTML();
     $('#sheet').hidden = false;
     setLevel(S.level);
@@ -303,7 +303,7 @@
   }
   function termCard(id) {
     const t = D.terms.find(x => x.id === id); if (!t) return '';
-    return `<div class="card-ic" style="--c:var(--paper)">${icon('vocabulary')}</div><h3 id="sheet-title">${esc(t.t)}</h3>${t.say ? `<p class="say">say: ${esc(t.say)}</p>` : ''}<p style="margin:12px 0 18px">${fmt(t.s)}</p>`;
+    return `<div class="card-ic" style="--c:var(--paper)">${icon('vocabulary')}</div><h3 id="sheet-title">${esc(t.t)}</h3>${t.say ? `<p class="say">say: ${esc(t.say)}</p>` : ''}<p style="margin:12px 0 18px">${L(t)}</p>`;
   }
 
   /* ---------- one click handler for the whole page ---------- */
