@@ -104,11 +104,11 @@ a{color:inherit} h1,h2,h3,h4,p{margin:0} :focus-visible{outline:3px solid var(--
 .strip-n{font:800 calc(var(--sw)*15/92)/1.04 var(--display);letter-spacing:-.01em}
 .strip-h{font:500 calc(var(--sw)*10.5/92)/1.15 var(--mono);opacity:.72}
 .strips-cap{text-align:center;color:var(--dim);font-size:.90625rem;margin-top:12px;display:flex;gap:8px;justify-content:center;align-items:center}
-.how{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;counter-reset:how}
-.how li{display:grid;grid-template-columns:46px 1fr;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);counter-increment:how}
-.how-ic{position:relative;width:46px;height:46px;border-radius:50%;background:var(--panel2);display:grid;place-items:center} .how-ic .ic{width:26px;height:26px}
-.how-ic::after{content:counter(how);position:absolute;right:-4px;top:-4px;width:min(1.25rem,24px);height:min(1.25rem,24px);border-radius:50%;background:var(--paper);color:var(--paperink);font:700 min(.75rem,14px)/min(1.25rem,24px) var(--mono);text-align:center}
-.how b{display:block;font:700 1.0625rem/1.2 var(--body)} .how span{color:var(--dim);font-size:.9375rem;line-height:1.35;display:block}
+.how{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;counter-reset:how;--h:min(2.875rem,56px)}
+.how li{display:grid;grid-template-columns:var(--h) 1fr;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);counter-increment:how}
+.how-ic{position:relative;--s:var(--h,46px);width:var(--s);height:var(--s);border-radius:50%;background:var(--panel2);display:grid;place-items:center} .how-ic .ic{width:calc(var(--s) * 0.565);height:calc(var(--s) * 0.565)} /* icon, circle and number badge keep one set of proportions */
+.how-ic::after{content:counter(how);position:absolute;right:calc(var(--s) * -0.13);top:calc(var(--s) * -0.13);width:calc(var(--s) * 0.435);height:calc(var(--s) * 0.435);border-radius:50%;background:var(--paper);color:var(--paperink);font:700 calc(var(--s) * 0.26)/calc(var(--s) * 0.435) var(--mono);text-align:center}
+.how b{display:block;font:700 1.0625rem/1.2 var(--body)} .how div>span{color:var(--dim);font-size:.9375rem;line-height:1.35;display:block}
 </style>
 <header class="hero" id="top"><div class="wrap">
   <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>From your Secret Santa</p>
