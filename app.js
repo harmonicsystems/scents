@@ -27,7 +27,7 @@
   /* ---------- state ---------- */
   const ORDER = ['paradigme', 'outlaws', 'mezcal'];           // the suggested sniffing order, N°1 to N°3
   D.vials.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-  const S = { level: 'simple', text: 'md', vial: 'paradigme', seg: 'amberwoods', comp: 'paradigme', p: 0, str: 'edp', step: 0, smell: 'lime', era: 'all', myths: {}, quiz: [], cat: 'all', q: '', rate: {} };
+  const S = { level: 'simple', text: 'md', vial: 'paradigme', seg: 'amberwoods', comp: 'paradigme', p: 0, str: 'edp', step: 0, smell: 'lime', era: 'all', myths: {}, quiz: [], cat: 'all', q: '', btag: 'all', bfam: 'all', rate: {} };
   const KEY = 'how-to-smell:v1';
   function load() {
     try {
@@ -174,6 +174,7 @@
       `<text class="hub-s" x="180" y="${two ? 214 : 207}">${esc(f.name)}</text>`;
     const here = D.vials.filter(v => v.seg === s.id).map(v => `<button type="button" class="inbox" data-vial="${v.id}" style="--vc:${v.color}"><i>${D.vials.indexOf(v) + 1}</i><span>${esc(v.n)} lives here</span>${icon('arrow-right')}</button>`).join('');
     const prev = D.segs[(idx + N - 1) % N], next = D.segs[(idx + 1) % N];
+    const onWall = D.bottles.filter(b => b.seg === s.id).map(b => bchip(b.id)).join('');
     $('#seg-panel').innerHTML = `<article class="spanel" style="--c:${f.color}">
       <header class="spanel-h"><span class="spanel-ic">${icon(s.icon)}</span><div><h3>${esc(s.n)}</h3><small>${esc(f.name)} family · ${esc(f.s)}</small></div></header>
       <div class="spanel-b">
@@ -182,6 +183,7 @@
         <section><h4 class="label">${icon('mood-happy')}The vibe</h4><div class="vibes">${s.vibe.map(v => `<span>${esc(v)}</span>`).join('')}</div></section>
         <section><h4 class="label">${icon('shirt')}Good for</h4><div class="chips">${s.wear.map(w => `<span class="chip">${icon(w[0])}${esc(w[1])}</span>`).join('')}</div></section>
         <section><h4 class="label">${icon('perfume')}Famous examples</h4><ul class="exs">${s.ex.map(e => `<li>${esc(e)}</li>`).join('')}</ul></section>
+        ${onWall ? `<section><h4 class="label">${icon('bottle')}On the bottle wall</h4><div class="chips">${onWall}</div></section>` : ''}
         <div class="stepper"><button type="button" class="btn ghost" data-seg-step="-1">${icon('chevron-left')}${esc(prev.n)}</button><button type="button" class="btn ghost" data-seg-step="1">${esc(next.n)}${icon('chevron-right')}</button></div>
       </div></article>`;
   }
@@ -251,7 +253,7 @@
     $('#str-note-d').innerHTML = fmt(D.strengthNote.d);
   }
 
-  /* ---------- 4. nose ---------- */
+  /* ---------- 5. nose ---------- */
   function renderNose() {
     const i = Math.min(D.steps.length - 1, Math.max(0, S.step | 0)), st = D.steps[i]; S.step = i;
     $('#steps').innerHTML = D.steps.map((x, k) => `<button type="button" data-step="${k}" aria-pressed="${k === i}">${icon(x.icon)}${esc(x.n)}</button>`).join('');
@@ -274,14 +276,66 @@
     $('#differ').innerHTML = D.differ.map((d, k) => `<section class="callout" style="--c:${FC[(k + 1) % FC.length]}"><span class="callout-ic">${icon(d.icon)}</span><div><b>${esc(d.t)}</b><p>${L(d)}</p></div></section>`).join('');
   }
 
-  /* ---------- 5. history ---------- */
+  /* ---------- 4. bottles ---------- */
+  const BT = {}; D.bottles.forEach(b => { BT[b.id] = b; });
+  const bseg = b => D.segs.find(s => s.id === b.seg);
+  const bcol = b => D.fams[bseg(b).fam].color;
+  const ball = b => (b.main || []).concat(b.top || [], b.heart || [], b.base || []);
+  // "Label>noteId" opens that note's card; a bare "Label" has no card to open
+  const bnote = x => { const p = x.split('>'), n = p[1] && D.notes[p[1]]; return n ? `<button type="button" class="chip" data-note="${p[1]}" style="--c:${noteCol(p[1])}">${icon(n.i)}${esc(p[0])}</button>` : `<span class="chip plain">${esc(p[0])}</span>`; };
+  const bchip = id => { const b = BT[id]; return b ? `<button type="button" class="chip" data-bottle="${id}" style="--c:${bcol(b)}">${icon('perfume')}${esc(b.n)}</button>` : ''; };
+  const listing = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  function renderBottles() {
+    const w = D.bottleWin, wv = w && D.vials.find(v => v.id === w.vial);
+    $('#bt-win').innerHTML = wv ? `<button type="button" class="inbox" data-vial="${wv.id}" style="--vc:${wv.color}"><i>${D.vials.indexOf(wv) + 1}</i><span>${esc(w.t)}</span>${icon('trophy')}</button>` : '';
+    $('#bt-tags').innerHTML = D.bottleTags.map(t => `<button type="button" data-btag="${t[0]}" aria-pressed="${t[0] === S.btag}">${t[2] ? icon(t[2]) : ''}${esc(t[1])}</button>`).join('');
+    $('#bt-fams').innerHTML = `<button type="button" data-bfam="all" aria-pressed="${S.bfam === 'all'}">Any family</button>` +
+      Object.keys(D.fams).map(k => `<button type="button" data-bfam="${k}" aria-pressed="${k === S.bfam}" style="--c:${D.fams[k].color}"><i class="dot"></i>${esc(D.fams[k].name)}</button>`).join('');
+    const tag = D.bottleTags.find(t => t[0] === S.btag) || D.bottleTags[0];
+    const list = D.bottles.filter(b => (S.btag === 'all' || b.tags.indexOf(S.btag) > -1) && (S.bfam === 'all' || bseg(b).fam === S.bfam));
+    $('#bt-say').innerHTML = `${fmt(tag[3])} <b>${list.length} of ${D.bottles.length} showing</b>`;
+    $('#bts').innerHTML = list.length
+      ? list.map(b => { const g = bseg(b); return `<li><button type="button" class="bt" data-bottle="${b.id}" style="--c:${bcol(b)}"><span class="bt-ic" title="${esc(g.n)}">${icon(g.icon)}</span><span><b>${esc(b.n)}</b><small>${esc(b.house)} · ${b.y}</small><span class="bt-l">${esc(b.q)}</span></span>${icon('chevron-right')}</button></li>`; }).join('')
+      : `<li class="empty">No bottle on the wall fits both choices. Try “Any family”.</li>`;
+    const max = Math.max.apply(null, D.teenBrands.map(r => r[1]));
+    $('#tb').innerHTML = D.teenBrands.map(r => `<div><span class="tb-n">${esc(r[0])}</span><span class="tb-b"><b style="width:${r[1] / max * 100}%"></b></span><span class="tb-p">${r[1]}%</span></div>`).join('');
+  }
+  // which of the three vials is closest: shared note cards first, then the same slice of the map
+  function kin(b) {
+    const ids = ball(b).map(x => x.split('>')[1]).filter(Boolean);
+    const nm = id => { const n = D.notes[id].n; return n === 'Ambrox' ? n : n.toLowerCase(); };
+    const all = D.vials.map(v => ({ v, sh: v.notes.filter(n => ids.indexOf(n) > -1) })), top = Math.max.apply(null, all.map(x => x.sh.length));
+    const hits = top ? all.filter(x => x.sh.length === top) : [], same = D.vials.find(v => v.seg === b.seg), out = [];   // a tie shows both vials
+    hits.forEach(h => out.push([h.v, `Shares ${listing(h.sh.map(nm))} with your ${h.v.n} vial` + (same === h.v ? ', and sits in the same slice of the map' : '')]));
+    if (same && !hits.some(h => h.v === same)) out.push([same, `Sits in the same slice of the map as your ${same.n} vial`]);
+    return out.map(k => `<button type="button" class="inbox" data-vial="${k[0].id}" style="--vc:${k[0].color}"><i>${D.vials.indexOf(k[0]) + 1}</i><span>${esc(k[1])}</span></button>`).join('');
+  }
+  function bottleCard(id) {
+    const b = BT[id]; if (!b) return '';
+    const g = bseg(b), f = D.fams[g.fam], k = kin(b);
+    const row = (h, a) => `<div><h4 class="label">${h}</h4><div class="chips">${a.map(bnote).join('')}</div></div>`;
+    const rows = b.main ? row(icon('droplet') + 'Main notes', b.main) : LAYERS.map(l => row(speed(D.layers[l].bars, D.layers[l].color) + esc(D.layers[l].n), b[l])).join('');
+    const tags = b.tags.map(x => { const t = D.bottleTags.find(y => y[0] === x); return t ? `<span class="tag">${icon(t[2])}${esc(t[1])}</span>` : ''; }).join('');
+    return `<div class="card-ic" style="--c:${f.color}">${icon(g.icon)}</div><h3 id="sheet-title">${esc(b.n)}</h3>
+      <p class="bt-sub">${[b.house, b.y, b.kind].filter(Boolean).map((x, i) => `<span>${i ? '· ' : ''}${esc(x)}</span>`).join(' ')}</p>
+      <div class="tags"><button type="button" class="tag" data-seg-go="${g.id}" style="--c:${f.color}">${icon('compass')}${esc(g.n)} · ${esc(f.name)} family</button>${tags}</div>
+      <p>${L(b.one)}</p>
+      <div class="bt-rows">${rows}${ball(b).some(x => x.indexOf('>') > -1) ? `<p class="cap">Notes with an icon open a card.</p>` : ''}</div>
+      <p>${L(b.why)}</p>` +
+      (b.nose ? `<p class="cap">${fmt('[[nose|Nose]]')}: ${esc(b.nose)}</p>` : '') +
+      (k ? `<div class="also">${k}</div>` : '') +
+      (b.like && b.like.length ? `<h4 class="label" style="margin-top:20px">${icon('nose')}Sniff next</h4><div class="chips">${b.like.map(bchip).join('')}</div>` : '') +
+      `<p class="cap" style="margin:16px 0 18px">Fact check: ${b.src.map(x => `<a href="${esc(x[1])}">${esc(x[0])}</a>`).join(' · ')}</p>`;
+  }
+
+  /* ---------- 6. history ---------- */
   const ERACOL = { ancient: 'var(--amber)', middle: 'var(--floral)', chem: 'var(--v2)', modern: 'var(--v3)' };
   function renderHistory() {
     $('#eras').innerHTML = D.eras.map(e => `<button type="button" data-era="${e[0]}" aria-pressed="${e[0] === S.era}">${esc(e[1])}</button>`).join('');
     $('#tl').innerHTML = D.history.filter(h => S.era === 'all' || h.era === S.era).map(h => `<li style="--ec:${ERACOL[h.era]}"><span class="tl-ic">${icon(h.icon)}</span><div><p class="tl-y">${esc(h.y)}</p><h4>${esc(h.t)}</h4><p>${L(h)}</p></div></li>`).join('');
   }
 
-  /* ---------- 6. play ---------- */
+  /* ---------- 7. play ---------- */
   function renderMyths() {
     const total = D.myths.length, done = D.myths.filter((m, i) => S.myths[i]).length, right = D.myths.filter((m, i) => S.myths[i] === m.a).length;
     $('#score').innerHTML = `${icon('trophy')}<span>${right} right out of ${total}</span>` + (done === total ? `<span class="tag">${right >= 6 ? 'Sharp nose.' : 'Now you know.'}</span><button type="button" class="btn ghost" data-myth-reset>${icon('refresh')}Again</button>` : '');
@@ -308,7 +362,7 @@
       <div class="btns"><button type="button" class="btn" data-seg-go="${r.segs[0]}">${icon('compass')}Show me on the map</button><button type="button" class="btn ghost" data-vial="${r.vial}">${icon('test-pipe')}Open that vial</button><button type="button" class="btn ghost" data-quiz-reset>${icon('refresh')}Again</button></div>`;
   }
 
-  /* ---------- 7. words ---------- */
+  /* ---------- 8. words ---------- */
   function renderWords() {
     $('#cats').innerHTML = D.cats.map(c => `<button type="button" data-cat="${c[0]}" aria-pressed="${c[0] === S.cat}">${esc(c[1])}</button>`).join('');
     const q = S.q.trim().toLowerCase();
@@ -344,7 +398,7 @@
 
   /* ---------- one click handler for the whole page ---------- */
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-size],[data-level],[data-note],[data-term],[data-close],[data-tab],[data-vial],[data-seg-go],[data-seg-step],[data-seg],[data-star],[data-comp],[data-str],[data-step],[data-badge],[data-smell],[data-era],[data-myth],[data-myth-reset],[data-ans],[data-quiz-reset],[data-cat],#play-time');
+    const t = e.target.closest('[data-size],[data-level],[data-note],[data-term],[data-close],[data-tab],[data-vial],[data-seg-go],[data-seg-step],[data-seg],[data-star],[data-comp],[data-str],[data-step],[data-badge],[data-smell],[data-era],[data-myth],[data-myth-reset],[data-ans],[data-quiz-reset],[data-cat],[data-bottle],[data-btag],[data-bfam],#play-time');
     if (!t) return;
     const d = t.dataset;
     if (d.size) { reflow(t, () => { setText(d.size); buildPyr(); updateTime(); }); if (vaporSize) vaporSize(); save(); return; }
@@ -374,6 +428,13 @@
     if (d.ans) { S.quiz.push(d.ans); renderQuiz(); save(); return; }
     if (t.hasAttribute('data-quiz-reset')) { S.quiz = []; renderQuiz(); save(); return; }
     if (d.cat) { S.cat = d.cat; renderWords(); return; }
+    if (d.bottle) { const h = bottleCard(d.bottle); if (h) openSheet(h, t); return; }
+    if (d.btag || d.bfam) {   // the filter rows are redrawn, so put the focus back on the choice just made
+      if (d.btag) S.btag = d.btag; else S.bfam = d.bfam;
+      renderBottles();
+      const nb = $(d.btag ? `[data-btag="${S.btag}"]` : `[data-bfam="${S.bfam}"]`); if (nb && e.detail === 0) nb.focus({ preventScroll: true });   // keyboard only: a tap needs no focus ring
+      return;
+    }
     if (t.id === 'play-time') { playTime(); }
   });
   document.addEventListener('keydown', e => {
@@ -450,7 +511,7 @@
     if (d && typeof d === 'object') Object.keys(S).forEach(k => { if (d[k] != null && typeof d[k] === typeof S[k] && Array.isArray(d[k]) === Array.isArray(S[k])) S[k] = d[k]; });
     $$('.lvl-slot').forEach(el => { el.innerHTML = ctlHTML(!!el.closest('.hero')); });
     setLevel(S.level); setText(S.text);
-    renderVials(); buildWheel(); renderSeg(); buildPyr(); renderComp(); renderStr();
+    renderVials(); buildWheel(); renderSeg(); buildPyr(); renderComp(); renderStr(); renderBottles();
     renderNose(); renderChord(); renderFacts(); renderHistory(); renderMyths(); renderQuiz(); renderWords(); renderSources();
     spy(); vapor();
     // re-check the fit when the column changes width (rotation, resize); a frame later, so the observer never re-triggers itself

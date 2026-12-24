@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to smell</title>
-<meta name="claude:search" content="An interactive pocket guide to fragrance called How to smell. It explains three perfume samples note by note, maps the scent families on a tappable wheel, shows how a perfume changes over time, and illustrates how the nose and brain detect smell, with a history timeline, a myth-or-fact game, a find-your-family quiz and a glossary. Dark, colorful, icon-led design with a Simple and Detailed reading level switch and three text sizes. A perfume explainer, fragrance wheel and scent primer for beginners.">
+<meta name="claude:search" content="An interactive pocket guide to fragrance called How to smell. It explains three perfume samples note by note, maps the scent families on a tappable wheel, shows how a perfume changes over time, and illustrates how the nose and brain detect smell, with a history timeline, a wall of 25 popular bottles decoded by family and notes, a myth-or-fact game, a find-your-family quiz and a glossary. Dark, colorful, icon-led design with a Simple and Detailed reading level switch and three text sizes. A perfume explainer, fragrance wheel and scent primer for beginners.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap" rel="stylesheet">
@@ -67,23 +67,24 @@ a{color:inherit} h1,h2,h3,h4,p{margin:0} :focus-visible{outline:3px solid var(--
 <style>
 .bar{position:sticky;top:0;z-index:20;background:rgba(14,26,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar-in{display:flex;gap:4px;max-width:720px;margin:0 auto;padding:8px 12px;overflow-x:auto;scrollbar-width:none} .bar-in::-webkit-scrollbar{display:none}
-.bar a{flex:none;display:flex;align-items:center;gap:7px;height:40px;min-width:42px;justify-content:center;padding:0 10px;border-radius:999px;color:var(--dim);text-decoration:none;font:700 .875rem/1 var(--body);white-space:nowrap}
+.bar a{flex:0 1 42px;display:flex;align-items:center;gap:7px;height:40px;min-width:26px;justify-content:center;padding:0 2px;border-radius:999px;color:var(--dim);text-decoration:none;font:700 .875rem/1 var(--body);white-space:nowrap} /* on a phone the seven unnamed icons squeeze a little so all eight stay in view; if they cannot, the bar scrolls */
 .bar a .ic{width:22px;height:22px}
 .bar a span{display:none}
-.bar a[aria-current="true"]{background:var(--paper);color:var(--paperink);padding:0 14px 0 11px} .bar a[aria-current="true"] span{display:inline}
-@media (min-width:660px){.bar a span{display:inline}.bar a{padding:0 12px}.bar-in{max-width:56.25rem}}
-@media (max-width:859px){:root[data-text="lg"] .bar a:not([aria-current="true"]) span{display:none}} /* bigger names need a wider screen before all seven fit */
-@media (max-width:949px){:root[data-text="xl"] .bar a:not([aria-current="true"]) span{display:none}}
+.bar a[aria-current="true"]{flex:none;background:var(--paper);color:var(--paperink);padding:0 14px 0 11px} .bar a[aria-current="true"] span{display:inline}
+@media (min-width:890px){.bar a span{display:inline}.bar a{flex:none;padding:0 12px}.bar-in{max-width:56.25rem}} /* names appear once all eight fit; below that, icons plus the current chapter's name */
+@media (max-width:989px){:root[data-text="lg"] .bar a:not([aria-current="true"]) span{display:none}} /* bigger names need a wider screen */
+@media (max-width:1089px){:root[data-text="xl"] .bar a:not([aria-current="true"]) span{display:none}}
 @media (min-width:900px){.bar-in{justify-content:center}}
 </style>
 <nav class="bar" aria-label="Chapters"><div class="bar-in" id="bar">
-  <a href="#vials"><svg class="ic" aria-hidden="true"><use href="#i-test-pipe"/></svg><span>Your vials</span></a>
-  <a href="#map"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Scent map</span></a>
-  <a href="#time"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg><span>Time</span></a>
-  <a href="#nose"><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg><span>Your nose</span></a>
-  <a href="#history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></a>
-  <a href="#play"><svg class="ic" aria-hidden="true"><use href="#i-puzzle"/></svg><span>Play</span></a>
-  <a href="#words"><svg class="ic" aria-hidden="true"><use href="#i-vocabulary"/></svg><span>Words</span></a>
+  <a href="#vials" aria-label="Your vials"><svg class="ic" aria-hidden="true"><use href="#i-test-pipe"/></svg><span>Your vials</span></a>
+  <a href="#map" aria-label="Scent map"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Scent map</span></a>
+  <a href="#time" aria-label="Time"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg><span>Time</span></a>
+  <a href="#bottles" aria-label="Bottles"><svg class="ic" aria-hidden="true"><use href="#i-perfume"/></svg><span>Bottles</span></a>
+  <a href="#nose" aria-label="Your nose"><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg><span>Your nose</span></a>
+  <a href="#history" aria-label="History"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></a>
+  <a href="#play" aria-label="Play"><svg class="ic" aria-hidden="true"><use href="#i-puzzle"/></svg><span>Play</span></a>
+  <a href="#words" aria-label="Words"><svg class="ic" aria-hidden="true"><use href="#i-vocabulary"/></svg><span>Words</span></a>
 </div></nav>
 
 <!-- ============ hero ============ -->
@@ -288,7 +289,59 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <div class="str-info" id="str-info"></div>
 </div></section>
 
-<!-- ============ 4. your nose ============ -->
+<!-- ============ 4. bottles ============ -->
+<style>
+#bt-win{margin-bottom:16px} #bt-win .inbox .ic{width:1.125rem;height:1.125rem;flex:none}
+#bt-tags .ic{width:1.125rem;height:1.125rem}
+.pick .dot{flex:none;width:.6875rem;height:.6875rem;border-radius:50%;background:var(--c)}
+.bt-say{margin:4px 0 14px;max-width:36em} .bt-say b{font:500 .78125rem/1.2 var(--mono);letter-spacing:.04em;color:var(--text);white-space:nowrap}
+.bts{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.bt{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;height:100%;padding:12px 10px 12px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.bt-ic{width:3rem;height:3rem;border-radius:50%;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);display:grid;place-items:center} .bt-ic .ic{width:1.625rem;height:1.625rem}
+.bt b{display:block;font:800 1.1875rem/1.1 var(--display);letter-spacing:-.01em}
+.bt small{display:block;font:500 .75rem/1.3 var(--mono);letter-spacing:.02em;color:var(--dim);margin:4px 0 5px}
+.bt-l{display:block;font-size:.9375rem;line-height:1.35}
+.bt>.ic{color:var(--dim)}
+:root[data-fit="xs"] .bt{grid-template-columns:2.25rem minmax(0,1fr);gap:10px} :root[data-fit="xs"] .bt>.ic{display:none} :root[data-fit="xs"] .bt-ic{width:2.25rem;height:2.25rem} :root[data-fit="xs"] .bt-ic .ic{width:1.25rem;height:1.25rem}
+.tb{margin:16px 0 0;display:grid;gap:10px;max-width:34rem}
+.tb div{display:grid;grid-template-columns:minmax(0,9.25rem) 1fr 2.75rem;gap:10px;align-items:center;font-weight:600;line-height:1.2}
+.tb-b{height:.875rem;border-radius:99px;background:var(--panel2);overflow:hidden} .tb-b b{display:block;height:100%;border-radius:99px;background:var(--amber)}
+.tb-p{font:700 .9375rem/1 var(--mono);text-align:right}
+:root[data-fit] .tb div{grid-template-columns:1fr 2.75rem;gap:6px 10px} :root[data-fit] .tb-n{grid-column:1/-1}
+.fold{margin:18px 0 0;border-radius:16px;background:var(--panel);padding:4px 16px;font-size:.9375rem} .fold summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:1rem} .fold ul{margin:0 0 14px;padding-left:20px;display:grid;gap:8px}
+/* inside a bottle's pop-up card */
+.bt-sub{font:500 .84375rem/1.35 var(--mono);color:var(--amber);margin-bottom:12px} .bt-sub span{display:inline-block}
+.bt-rows{display:grid;gap:14px;margin:18px 0} .bt-rows .label{margin-bottom:8px} .bt-rows .cap{margin:0}
+.chip.plain{padding-left:11px}
+button.tag{border:1px solid color-mix(in srgb,var(--c,var(--paper)) 55%,transparent)} button.tag .ic{color:var(--c,var(--paper))}
+.sheet .also .inbox{font-size:1rem}
+</style>
+<section class="ch" id="bottles"><div class="wrap">
+  <div class="ch-top"><span class="ch-ic"><svg class="ic" aria-hidden="true"><use href="#i-perfume"/></svg></span><h2>Popular bottles, decoded</h2></div>
+  <p class="ch-deck"><span class="lv-s">25 bottles people are talking about, read with the same map and notes as your vials. Tap one.</span><span class="lv-d">They come from US sales charts, a big teen survey, TikTok and a few cult favorites. Checked in December 2026. Nothing here is an ad, and you do not need any of them.</span></p>
+  <div class="lvl-slot"></div>
+  <div id="bt-win"></div>
+  <div class="pick" id="bt-tags" role="group" aria-label="Kind of bottle"></div>
+  <div class="pick" id="bt-fams" role="group" aria-label="Scent family"></div>
+  <p class="cap bt-say" id="bt-say" aria-live="polite"></p>
+  <ul class="bts" id="bts"></ul>
+
+  <h3>What teen guys are wearing</h3>
+  <p style="max-width:36em"><span class="lv-s">In a fall 2026 survey, US teen boys named their favorite fragrance brand. These five came out on top.</span><span class="lv-d">The survey is Taking Stock With Teens, run twice a year by the bank Piper Sandler. In the same survey, 51% of teen boys said they wear fragrance every day.</span></p>
+  <figure class="tb" id="tb"></figure>
+  <p class="cap">Share of teen boys who named each brand. Every one of the five has a bottle on the wall above.</p>
+  <details class="fold"><summary>How this wall was picked</summary><ul>
+    <li>Most <b>designer hits</b> come from two counts: a ranking of the biggest men's fragrance lines in the US (Circana sales data, <a href="https://ca.finance.yahoo.com/news/inside-designer-beauty-intensifying-battle-040100705.html">reported by WWD in August 2026</a>) and Piper Sandler's fall 2026 survey of US teens (<a href="https://beautymatter.com/articles/teen-beauty-spending-rebounds-in-the-us">reported by BeautyMatter</a>). Stronger With You is this guide's own pick.</li>
+    <li><b>Viral</b> picks come from TikTok Shop sales tracked by Charm.io (<a href="https://www.glossy.co/beauty/the-fragrance-brands-dominating-instagram-are-not-the-same-ones-making-bank-on-tiktok/">Glossy, 2025</a> and <a href="https://www.beautyindependent.com/top-10-brands-driving-fragrance-sales-tiktok-shop/">Beauty Independent, 2026</a>).</li>
+    <li><b>Classics</b> and <b>cult &amp; niche</b> picks are this guide's own choice of bottles that fans keep coming back to.</li>
+    <li>The award results are from the <a href="https://www.premiumbeautynews.com/en/who-are-the-winners-of-the-2026,27765">2026 Fragrance Foundation Awards winners list</a>.</li>
+    <li>Notes, years and noses were checked against Wikipedia, the brand, or a shop's listing of the brand's notes. Each bottle's card links to the page used. Shops often list slightly different notes for the same bottle.</li>
+    <li>Where a bottle sits on the map is this guide's call, based on how the brand describes it.</li>
+    <li>Charts move fast. This was checked in December 2026.</li>
+  </ul></details>
+</div></section>
+
+<!-- ============ 5. your nose ============ -->
 <style>
 .nosefig{margin:0 auto;max-width:460px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--ink)}
 .nosefig svg{display:block;width:100%;height:auto}
@@ -384,7 +437,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <div class="differ" id="differ"></div>
 </div></section>
 
-<!-- ============ 5. history ============ -->
+<!-- ============ 6. history ============ -->
 <style>
 .tl{list-style:none;margin:18px 0 0;padding:0}
 .tl li{position:relative;display:grid;grid-template-columns:52px 1fr;gap:14px;padding-bottom:22px}
@@ -403,7 +456,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <ol class="tl" id="tl"></ol>
 </div></section>
 
-<!-- ============ 6. play ============ -->
+<!-- ============ 7. play ============ -->
 <style>
 .score{display:flex;align-items:center;gap:10px;font:800 1.25rem/1.1 var(--display);margin:4px 0 12px} .score{flex-wrap:wrap} .score>.ic{width:26px;height:26px;color:var(--amber)} .score .btn{padding:8px 12px;font-size:.875rem}
 .myths{display:grid;gap:10px}
@@ -442,7 +495,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <div class="quiz" id="quiz"></div>
 </div></section>
 
-<!-- ============ 7. words ============ -->
+<!-- ============ 8. words ============ -->
 <style>
 .search{position:relative;margin-bottom:10px}
 .search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--dim)}
